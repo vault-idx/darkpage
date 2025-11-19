@@ -1,0 +1,28 @@
+name: Save Logs
+
+on:
+  repository_dispatch:
+    types: [log_event]
+
+jobs:
+  save-log:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repo
+      uses: actions/checkout@v3
+
+    - name: Add log entry
+      run: |
+        echo "${{ github.event.client_payload.time }} - ${{ github.event.client_payload.action }}" >> log.txt
+
+    - name: Commit & Push
+      uses: stefanzweifel/git-auto-commit-action@v4
+      with:
+        commit_message: "Update log"
+        file_pattern: log.txt
+      env:
+        GIT_AUTHOR_NAME: bot
+        GIT_AUTHOR_EMAIL: bot@example.com
+        GITHUB_TOKEN: ${{ secrets.LOG_TOKEN }}
+        
